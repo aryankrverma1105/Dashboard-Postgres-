@@ -1,0 +1,121 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model SensorMaster {
+  stationId            String         @id @map("station_id")
+  wardNo               String?        @map("ward_no")
+  location             String?        @map("location")
+  latitude             Decimal?       @map("latitude") @db.Decimal
+  longitude            Decimal?       @map("longitude") @db.Decimal
+  radarSensorSno       String?        @map("radar_sensor_sno")
+  pitDepth             Decimal?       @map("pit_depth") @db.Decimal
+  jeName               String?        @map("je_name")
+  contactNo            String?        @map("contact_no")
+  jeEmail              String?        @map("je_email")
+  commissionerContact String?        @map("commissioner_contact")
+  
+  sensorData           SensorData[]
+  sensorHealth         SensorHealth[]
+
+  @@map("sensor_master")
+}
+
+model SensorData {
+  recordId            BigInt        @id @default(autoincrement()) @map("record_id")
+  stationId           String        @map("station_id")
+  distance            String        @map("distance")
+  currentLevel        Decimal?      @map("current_level") @db.Decimal
+  currentLevelPercent Int?          @map("current_level_percent")
+  timestamp           DateTime      @map("timestamp") @db.Timestamp(6)
+  
+  sensorMaster        SensorMaster  @relation(fields: [stationId], references: [stationId])
+
+  @@map("sensor_data")
+}
+
+model SensorHealth {
+  recordId            BigInt        @id @default(autoincrement()) @map("record_id")
+  stationId           String        @map("station_id")
+  sensorHealth        String        @map("sensor_health")
+  battery             Decimal       @map("battery") @db.Decimal
+  signalStrength      Int           @map("signal_strength")
+  rssi                Int?          @map("rssi")
+  solarVoltage        Decimal?      @map("solar_voltage") @db.Decimal
+  solarCurrent        Decimal?      @map("solar_current") @db.Decimal
+  solarPower          Decimal?      @map("solar_power") @db.Decimal
+  timestamp           DateTime      @map("timestamp") @db.Timestamp(6)
+
+  sensorMaster        SensorMaster  @relation(fields: [stationId], references: [stationId])
+
+  @@map("sensor_health")
+}
+
+model User {
+  userId       BigInt           @id @default(autoincrement()) @map("user_id")
+  username     String?          @unique @map("username")
+  passwordHash String?          @map("password_hash")
+  role         String?          @map("role")
+  createdAt    DateTime?        @default(now()) @map("created_at") @db.Timestamp(6)
+  isActive     Boolean          @default(true) @map("is_active")
+
+  permissions  UserPermission[]
+  activities   UserActivity[]
+  history      LoginHistory[]
+  sessions     ActiveSession[]
+
+  @@map("users")
+}
+
+model UserPermission {
+  id         Int      @id @default(autoincrement())
+  userId     BigInt   @map("user_id")
+  moduleName String   @map("module_name")
+  enabled    Boolean  @default(false)
+
+  user       User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, moduleName])
+  @@map("user_permissions")
+}
+
+model LoginHistory {
+  id        Int      @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  loginTime DateTime @default(now()) @map("login_time")
+
+  user      User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("login_history")
+}
+
+model UserActivity {
+  id        Int      @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  action    String   @map("action")
+  details   String?  @map("details")
+  timestamp DateTime @default(now()) @map("timestamp")
+
+  user      User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("user_activity")
+}
+
+model ActiveSession {
+  id        Int      @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  token     String   @unique @map("token")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("active_sessions")
+}

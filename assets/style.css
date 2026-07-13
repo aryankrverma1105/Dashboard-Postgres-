@@ -1,0 +1,136 @@
+/* ==============================
+   GENERAL
+============================== */
+
+.main .block-container{
+    padding-top:1rem;
+    max-width:95%;
+}
+
+/* Hide Streamlit menu */
+
+#MainMenu{
+    visibility:hidden;
+}
+
+footer{
+    visibility:hidden;
+}
+
+header{
+    visibility:hidden;
+}
+
+/* ==============================
+   BODY
+============================== */
+
+body{
+    background:#F5F7FA;
+}
+
+/* ==============================
+   HEADER
+============================== */
+
+.dashboard-header{
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:14px;
+
+    border-left:6px solid #1976D2;
+
+    box-shadow:0px 4px 15px rgba(0,0,0,0.08);
+
+    margin-bottom:20px;
+
+}
+
+.dashboard-title{
+
+    font-size:34px;
+
+    font-weight:700;
+
+    color:#1F2937;
+
+}
+
+.dashboard-subtitle{
+
+    color:#6B7280;
+
+    font-size:15px;
+
+}
+
+/* ==============================
+   KPI CARDS
+============================== */
+
+.metric-card{
+
+    background:white;
+
+    border-radius:14px;
+
+    padding:20px;
+
+    box-shadow:0px 3px 12px rgba(0,0,0,.08);
+
+    border-top:5px solid #1976D2;
+
+}
+
+.metric-title{
+
+    font-size:15px;
+
+    color:#777;
+
+}
+
+.metric-value{
+
+    font-size:34px;
+
+    font-weight:bold;
+
+    color:#1976D2;
+
+}
+
+/* ==============================
+   TABLES
+============================== */
+
+[data-testid="stDataFrame"]{
+
+    border-radius:12px;
+
+    overflow:hidden;
+
+    border:1px solid #E5E7EB;
+
+}
+
+/* ==============================
+   LIVE BADGE
+============================== */
+
+.live{
+
+    color:white;
+
+    background:#22C55E;
+
+    padding:8px 18px;
+
+    border-radius:20px;
+
+    font-weight:bold;
+
+}
