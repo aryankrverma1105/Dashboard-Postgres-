@@ -10,4 +10,5 @@ router.get('/stats', (0, auth_middleware_1.requirePermission)('Dashboard'), sens
 router.get('/live', (0, auth_middleware_1.requirePermission)('Live Monitoring'), sensor_controller_1.getLiveSensors);
 router.get('/history/:stationId', (0, auth_middleware_1.requirePermission)('Analytics'), sensor_controller_1.getSensorHistory);
 router.get('/master', (0, auth_middleware_1.requirePermission)('Sensor Master'), sensor_controller_1.getSensorMasters);
+router.delete('/:stationId', (0, auth_middleware_1.requirePermission)('Sensor Master'), sensor_controller_1.deleteSensor);
 exports.default = router;

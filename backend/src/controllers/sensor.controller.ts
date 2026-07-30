@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import prisma from '../db';
 
 // Helper to adjust Prisma Date (IST interpreted as UTC) to correct UTC timestamp
@@ -344,5 +345,40 @@ export const getSensorMasters = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error fetching sensor masters:', error);
     return res.status(500).json({ error: 'Failed to fetch sensor master list.' });
+  }
+};
+
+export const deleteSensor = async (req: AuthenticatedRequest, res: Response) => {
+  const { stationId } = req.params;
+
+  try {
+    // Execute transactional deletion of telemetry logs and master record
+    await prisma.$transaction([
+      prisma.sensorData.deleteMany({
+        where: { stationId }
+      }),
+      prisma.sensorHealth.deleteMany({
+        where: { stationId }
+      }),
+      prisma.sensorMaster.delete({
+        where: { stationId }
+      })
+    ]);
+
+    // Log user activity for auditing
+    if (req.user) {
+      await prisma.userActivity.create({
+        data: {
+          userId: BigInt(req.user.userId),
+          action: 'DELETE_SENSOR',
+          details: `Deleted sensor: ${stationId}`
+        }
+      });
+    }
+
+    return res.json({ success: true, message: `Sensor ${stationId} and its telemetry records have been successfully deleted.` });
+  } catch (error: any) {
+    console.error(`Error deleting sensor ${stationId}:`, error);
+    return res.status(500).json({ error: `Failed to delete sensor. ${error.message || ''}` });
   }
 };

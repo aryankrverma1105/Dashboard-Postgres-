@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getSensorMasters = exports.getSensorHistory = exports.getLiveSensors = exports.getDashboardStats = void 0;
+exports.deleteSensor = exports.getSensorMasters = exports.getSensorHistory = exports.getLiveSensors = exports.getDashboardStats = void 0;
 const db_1 = __importDefault(require("../db"));
 // Helper to adjust Prisma Date (IST interpreted as UTC) to correct UTC timestamp
 const adjustPrismaDateToUTC = (dateVal) => {
@@ -316,3 +316,36 @@ const getSensorMasters = async (req, res) => {
     }
 };
 exports.getSensorMasters = getSensorMasters;
+const deleteSensor = async (req, res) => {
+    const { stationId } = req.params;
+    try {
+        // Execute transactional deletion of telemetry logs and master record
+        await db_1.default.$transaction([
+            db_1.default.sensorData.deleteMany({
+                where: { stationId }
+            }),
+            db_1.default.sensorHealth.deleteMany({
+                where: { stationId }
+            }),
+            db_1.default.sensorMaster.delete({
+                where: { stationId }
+            })
+        ]);
+        // Log user activity for auditing
+        if (req.user) {
+            await db_1.default.userActivity.create({
+                data: {
+                    userId: BigInt(req.user.userId),
+                    action: 'DELETE_SENSOR',
+                    details: `Deleted sensor: ${stationId}`
+                }
+            });
+        }
+        return res.json({ success: true, message: `Sensor ${stationId} and its telemetry records have been successfully deleted.` });
+    }
+    catch (error) {
+        console.error(`Error deleting sensor ${stationId}:`, error);
+        return res.status(500).json({ error: `Failed to delete sensor. ${error.message || ''}` });
+    }
+};
+exports.deleteSensor = deleteSensor;

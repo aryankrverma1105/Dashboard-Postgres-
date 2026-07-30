@@ -128,7 +128,7 @@ export const Analytics: React.FC = () => {
                   <YAxis unit=" mm" tick={{ fontSize: 10 }} stroke="#94a3b8" />
                   <Tooltip labelFormatter={(v) => `Time: ${new Date(v).toLocaleString()}`} contentStyle={{ fontSize: '11px', borderRadius: '8px' }} />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Line type="monotone" dataKey="averageDistance" name="Average Distance (mm)" stroke="#0ea5e9" strokeWidth={2.5} dot={false} />
+                  <Line type="monotone" dataKey="averageDistance" name="Distance (mm)" stroke="#0ea5e9" strokeWidth={2.5} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
@@ -13,6 +13,7 @@ import {
   ChevronLeft, 
   ChevronRight,
   X,
+  Trash2,
   Radio,
   Battery,
   Wifi,
@@ -55,8 +56,40 @@ interface SensorRecord {
 }
 
 export const LiveMonitoring: React.FC = () => {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const queryClient = useQueryClient();
   const [selectedRecord, setSelectedRecord] = useState<SensorRecord | null>(null);
+
+  const deleteSensorMutation = useMutation({
+    mutationFn: async (stationId: string) => {
+      const res = await fetch(`/api/sensors/${stationId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete sensor');
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['liveSensors'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
+      queryClient.invalidateQueries({ queryKey: ['liveSensorsCards'] });
+      setSelectedRecord(null);
+    },
+    onError: (err: any) => {
+      alert(err.message || 'An error occurred while deleting the sensor.');
+    }
+  });
+
+  const handleDeleteSensor = (stationId: string) => {
+    if (confirm(`Are you absolutely sure you want to permanently delete sensor "${stationId}" and all its telemetry data? This action cannot be undone.`)) {
+      deleteSensorMutation.mutate(stationId);
+    }
+  };
+
+  const canDeleteSensor = user?.role === 'ADMIN' || user?.permissions.includes('Sensor Master');
 
   // Polling data every 5 seconds
   const { data: records, isLoading, isError, refetch } = useQuery<SensorRecord[]>({
@@ -167,7 +200,7 @@ export const LiveMonitoring: React.FC = () => {
   // CSV Export
   const exportToCSV = (fileType: 'csv' | 'xls') => {
     const headers = [
-      'Station ID', 'Ward', 'Location', 'Average Distance (mm)', 
+      'Station ID', 'Ward', 'Location', 'Distance (mm)', 
       'Battery (V)', 'Solar Voltage (V)', 'Solar Current (A)', 
       'Solar Power (W)', 'CSQ', 'RSSI (dBm)', 'Sensor Health', 'Timestamp'
     ];
@@ -381,7 +414,7 @@ export const LiveMonitoring: React.FC = () => {
                 </th>
                 <th className="p-3 text-xs font-bold">Location</th>
                 <th className="p-3 text-xs font-bold cursor-pointer hover:bg-slate-100" onClick={() => handleSort('averageDistance')}>
-                  <div className="flex items-center">Average Distance <ArrowUpDown className="h-3 w-3 ml-1" /></div>
+                  <div className="flex items-center">Distance <ArrowUpDown className="h-3 w-3 ml-1" /></div>
                 </th>
                 <th className="p-3 text-xs font-bold cursor-pointer hover:bg-slate-100" onClick={() => handleSort('battery')}>
                   <div className="flex items-center">Battery <ArrowUpDown className="h-3 w-3 ml-1" /></div>
@@ -665,7 +698,17 @@ export const LiveMonitoring: React.FC = () => {
                 </div>
 
                 {/* Footer buttons */}
-                <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+                <div className={`px-6 py-4 border-t border-slate-200 bg-slate-50 flex ${canDeleteSensor ? 'justify-between' : 'justify-end'}`}>
+                  {canDeleteSensor && (
+                    <button
+                      onClick={() => handleDeleteSensor(selectedRecord.stationId)}
+                      disabled={deleteSensorMutation.isPending}
+                      className="flex items-center px-4 py-2 bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 hover:text-red-900 transition-colors text-xs font-bold rounded-lg disabled:opacity-50"
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {deleteSensorMutation.isPending ? 'REMOVING...' : 'REMOVE SENSOR'}
+                    </button>
+                  )}
                   <button 
                     onClick={() => setSelectedRecord(null)}
                     className="px-5 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-lg shadow-sm hover:bg-slate-50"

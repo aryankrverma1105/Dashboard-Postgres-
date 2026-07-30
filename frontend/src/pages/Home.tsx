@@ -430,7 +430,7 @@ export const Home: React.FC = () => {
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold text-[11px] uppercase tracking-wider">
                           <th className="p-3">Timestamp</th>
-                          <th className="p-3">Average Distance</th>
+                          <th className="p-3">Distance</th>
                           <th className="p-3">Battery</th>
                           <th className="p-3">CSQ / RSSI</th>
                           <th className="p-3">Solar (V/I/P)</th>

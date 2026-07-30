@@ -25,12 +25,12 @@ def get_latest_sensor_data():
     conn = get_connection()
 
     query = """
-    SELECT DISTINCT ON (id)
-        id,
+    SELECT DISTINCT ON (station_id)
+        station_id AS id,
         distance,
         timestamp
     FROM sensor_data
-    ORDER BY id, timestamp DESC;
+    ORDER BY station_id, timestamp DESC;
     """
 
     df = pd.read_sql(query, conn)
@@ -49,8 +49,8 @@ def get_latest_sensor_health():
     conn = get_connection()
 
     query = """
-    SELECT DISTINCT ON (id)
-        id,
+    SELECT DISTINCT ON (station_id)
+        station_id AS id,
         sensor_health,
         battery,
         signal_strength,
@@ -60,7 +60,7 @@ def get_latest_sensor_health():
         solar_power,
         timestamp
     FROM sensor_health
-    ORDER BY id, timestamp DESC;
+    ORDER BY station_id, timestamp DESC;
     """
 
     df = pd.read_sql(query, conn)
@@ -80,7 +80,7 @@ def total_devices():
     cur = conn.cursor()
 
     cur.execute("""
-        SELECT COUNT(DISTINCT id)
+        SELECT COUNT(DISTINCT station_id)
         FROM sensor_data;
     """)
 
@@ -105,11 +105,11 @@ def online_devices():
         SELECT COUNT(*)
         FROM
         (
-            SELECT DISTINCT ON (id)
-                id,
+            SELECT DISTINCT ON (station_id)
+                station_id,
                 timestamp
             FROM sensor_data
-            ORDER BY id,timestamp DESC
+            ORDER BY station_id,timestamp DESC
         ) t
         WHERE timestamp >= NOW() - INTERVAL '10 minutes';
     """)
@@ -134,11 +134,11 @@ def faulty_devices():
         SELECT COUNT(*)
         FROM
         (
-            SELECT DISTINCT ON (id)
-                id,
+            SELECT DISTINCT ON (station_id)
+                station_id,
                 sensor_health
             FROM sensor_health
-            ORDER BY id,timestamp DESC
+            ORDER BY station_id,timestamp DESC
         ) t
         WHERE sensor_health='FAULT';
     """)
@@ -159,9 +159,9 @@ def get_sensor_history(device):
     conn = get_connection()
 
     query = """
-    SELECT *
+    SELECT *, station_id AS id
     FROM sensor_data
-    WHERE id=%s
+    WHERE station_id=%s
     ORDER BY timestamp DESC;
     """
 
@@ -181,9 +181,9 @@ def get_health_history(device):
     conn = get_connection()
 
     query = """
-    SELECT *
+    SELECT *, station_id AS id
     FROM sensor_health
-    WHERE id=%s
+    WHERE station_id=%s
     ORDER BY timestamp DESC;
     """
 
@@ -203,7 +203,7 @@ def get_all_sensor_data():
     conn = get_connection()
 
     df = pd.read_sql(
-        "SELECT * FROM sensor_data ORDER BY timestamp DESC",
+        "SELECT *, station_id AS id FROM sensor_data ORDER BY timestamp DESC",
         conn
     )
 
@@ -221,7 +221,7 @@ def get_all_sensor_health():
     conn = get_connection()
 
     df = pd.read_sql(
-        "SELECT * FROM sensor_health ORDER BY timestamp DESC",
+        "SELECT *, station_id AS id FROM sensor_health ORDER BY timestamp DESC",
         conn
     )
 

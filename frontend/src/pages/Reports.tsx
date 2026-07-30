@@ -99,7 +99,7 @@ export const Reports: React.FC = () => {
     if (reportRecords.length === 0) return;
 
     const headers = [
-      'Station ID', 'Ward Number', 'Location', 'Average Distance (mm)', 
+      'Station ID', 'Ward Number', 'Location', 'Distance (mm)', 
       'Battery (V)', 'Solar Voltage (V)', 'Solar Current (A)', 
       'Solar Power (W)', 'CSQ', 'RSSI (dBm)', 'Sensor Health', 'Timestamp'
     ];
@@ -318,7 +318,7 @@ export const Reports: React.FC = () => {
                       <th className="p-3 text-xs font-bold tracking-wider">Station ID</th>
                       <th className="p-3 text-xs font-bold tracking-wider">Ward</th>
                       <th className="p-3 text-xs font-bold tracking-wider">Location</th>
-                      <th className="p-3 text-xs font-bold tracking-wider">Average Distance</th>
+                      <th className="p-3 text-xs font-bold tracking-wider">Distance</th>
                       <th className="p-3 text-xs font-bold tracking-wider">Battery</th>
                       <th className="p-3 text-xs font-bold">Solar (V/I/P)</th>
                       <th className="p-3 text-xs font-bold">CSQ / RSSI</th>
