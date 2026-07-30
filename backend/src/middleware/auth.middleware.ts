@@ -32,50 +32,38 @@ export const authenticateJWT = async (
       role: string;
     };
 
-    let permissions = ['Dashboard', 'Live Monitoring', 'Sensor Master', 'Sensor Data', 'Sensor Health', 'Map', 'Analytics', 'Reports', 'Export', 'Settings', 'Users'];
-    let role = decoded.role || 'ADMIN';
-    let username = decoded.username || 'admin';
-    let userId = decoded.userId || '1';
+    // Check if the user is active in the database
+    const user = await prisma.user.findUnique({
+      where: { userId: BigInt(decoded.userId) },
+      include: { permissions: true }
+    });
 
-    try {
-      // Check if the user is active in the database
-      const user = await prisma.user.findUnique({
-        where: { userId: BigInt(decoded.userId) },
-        include: { permissions: true }
-      });
-
-      if (!user) {
-        return res.status(401).json({ error: 'User not found.' });
-      }
-
-      if (!user.isActive) {
-        return res.status(403).json({ error: 'User account is disabled.' });
-      }
-
-      // Check if there is an active session matching this token
-      const activeSession = await prisma.activeSession.findUnique({
-        where: { token }
-      });
-
-      if (!activeSession || activeSession.expiresAt < new Date()) {
-        return res.status(401).json({ error: 'Session expired or invalid. Please login again.' });
-      }
-
-      // Extract module permissions that are set to true
-      permissions = user.permissions
-        .filter((p) => p.enabled)
-        .map((p) => p.moduleName);
-      role = user.role || 'USER';
-      username = user.username || '';
-      userId = user.userId.toString();
-    } catch (dbError) {
-      console.warn("Database lookup failed during auth, using JWT decoded payload as fallback:", dbError);
+    if (!user) {
+      return res.status(401).json({ error: 'User not found.' });
     }
 
+    if (!user.isActive) {
+      return res.status(403).json({ error: 'User account is disabled.' });
+    }
+
+    // Check if there is an active session matching this token
+    const activeSession = await prisma.activeSession.findUnique({
+      where: { token }
+    });
+
+    if (!activeSession || activeSession.expiresAt < new Date()) {
+      return res.status(401).json({ error: 'Session expired or invalid. Please login again.' });
+    }
+
+    // Extract module permissions that are set to true
+    const permissions = user.permissions
+      .filter((p) => p.enabled)
+      .map((p) => p.moduleName);
+
     req.user = {
-      userId,
-      username,
-      role,
+      userId: user.userId.toString(),
+      username: user.username || '',
+      role: user.role || 'USER',
       permissions
     };
 
