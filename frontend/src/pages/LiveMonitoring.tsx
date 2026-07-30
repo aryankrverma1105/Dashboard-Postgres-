@@ -698,17 +698,15 @@ export const LiveMonitoring: React.FC = () => {
                 </div>
 
                 {/* Footer buttons */}
-                <div className={`px-6 py-4 border-t border-slate-200 bg-slate-50 flex ${canDeleteSensor ? 'justify-between' : 'justify-end'}`}>
-                  {canDeleteSensor && (
-                    <button
-                      onClick={() => handleDeleteSensor(selectedRecord.stationId)}
-                      disabled={deleteSensorMutation.isPending}
-                      className="flex items-center px-4 py-2 bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 hover:text-red-900 transition-colors text-xs font-bold rounded-lg disabled:opacity-50"
-                    >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      {deleteSensorMutation.isPending ? 'REMOVING...' : 'REMOVE SENSOR'}
-                    </button>
-                  )}
+                <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-between">
+                  <button
+                    onClick={() => handleDeleteSensor(selectedRecord.stationId)}
+                    disabled={deleteSensorMutation.isPending}
+                    className="flex items-center px-4 py-2 bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 hover:text-red-900 transition-colors text-xs font-bold rounded-lg disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    {deleteSensorMutation.isPending ? 'REMOVING...' : 'REMOVE SENSOR'}
+                  </button>
                   <button 
                     onClick={() => setSelectedRecord(null)}
                     className="px-5 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-lg shadow-sm hover:bg-slate-50"

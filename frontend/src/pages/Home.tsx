@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
@@ -15,8 +15,7 @@ import {
   X,
   History,
   TrendingUp,
-  Grid,
-  Trash2
+  Grid
 } from 'lucide-react';
 
 interface StatsData {
@@ -74,39 +73,7 @@ interface HistoryItem {
 }
 
 export const Home: React.FC = () => {
-  const { token, user } = useAuth();
-  const queryClient = useQueryClient();
-
-  const deleteSensorMutation = useMutation({
-    mutationFn: async (stationId: string) => {
-      const res = await fetch(`/api/sensors/${stationId}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to delete sensor');
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['liveSensors'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardStats'] });
-      queryClient.invalidateQueries({ queryKey: ['liveSensorsCards'] });
-      setSelectedSensorId(null);
-    },
-    onError: (err: any) => {
-      alert(err.message || 'An error occurred while deleting the sensor.');
-    }
-  });
-
-  const handleDeleteSensor = (stationId: string) => {
-    if (confirm(`Are you absolutely sure you want to permanently delete sensor "${stationId}" and all its telemetry data? This action cannot be undone.`)) {
-      deleteSensorMutation.mutate(stationId);
-    }
-  };
-
-  const canDeleteSensor = user?.role === 'ADMIN' || user?.permissions.includes('Sensor Master');
+  const { token } = useAuth();
   
   // 1. Fetch Overview Stats
   const { data: stats, isLoading: isStatsLoading } = useQuery<StatsData>({
@@ -507,17 +474,7 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className={`px-6 py-4 border-t border-slate-200 bg-slate-50 flex ${canDeleteSensor ? 'justify-between' : 'justify-end'}`}>
-              {canDeleteSensor && (
-                <button
-                  onClick={() => handleDeleteSensor(selectedSensorId)}
-                  disabled={deleteSensorMutation.isPending}
-                  className="flex items-center px-4 py-2 bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 hover:text-red-900 transition-colors text-xs font-bold rounded-lg disabled:opacity-50"
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  {deleteSensorMutation.isPending ? 'REMOVING...' : 'REMOVE SENSOR'}
-                </button>
-              )}
+            <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end">
               <button 
                 onClick={() => setSelectedSensorId(null)}
                 className="px-5 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded-lg shadow-sm hover:bg-slate-50"
