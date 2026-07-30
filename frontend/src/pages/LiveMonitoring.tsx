@@ -62,7 +62,7 @@ export const LiveMonitoring: React.FC = () => {
 
   const deleteSensorMutation = useMutation({
     mutationFn: async (stationId: string) => {
-      const res = await fetch(`/api/sensors/${stationId}`, {
+      const res = await fetch(`/api/sensors/${encodeURIComponent(stationId)}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`
